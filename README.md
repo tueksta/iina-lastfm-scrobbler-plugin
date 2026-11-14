@@ -21,7 +21,7 @@ With the new IINA plugin system the old mpv script solutions needed a replacemen
 
 ## Installation
 
-**From GitHub:** in IINA, open Settings → Plugins, choose to install from GitHub, and enter `tueksta/iina-lastfm-scrobbler-plugin`.
+**From GitHub:** in IINA, open Settings → Plugins → Get Plugins, select **last.fm Scrobbler** from the list of Community Plugins and click on **Install**
 
 **From a release file:** download `lastfm-scrobbler.iinaplgz` from the [Releases](../../releases) page and double click it.
 
