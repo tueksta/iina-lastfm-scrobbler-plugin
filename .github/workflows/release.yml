@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  PLUGIN_DIR: lastfm-scrobbler
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Info.json
+        run: |
+          jq -e '.ghRepo and (.ghVersion | type == "number")' "$PLUGIN_DIR/Info.json" > /dev/null \
+            || { echo "::error::Info.json needs ghRepo and an integer ghVersion"; exit 1; }
+          [ "${GITHUB_REF_NAME#v}" = "$(jq -r .version "$PLUGIN_DIR/Info.json")" ] \
+            || { echo "::error::Tag $GITHUB_REF_NAME does not match the version in Info.json"; exit 1; }
+
+      - name: Build package
+        run: |
+          cd "$PLUGIN_DIR"
+          zip -r "$RUNNER_TEMP/lastfm-scrobbler.iinaplgz" . -x ".*"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/lastfm-scrobbler.iinaplgz" \
+            --title "$GITHUB_REF_NAME" --generate-notes
